@@ -330,7 +330,7 @@ export function HostRoomClient({
                         key={p.id}
                         className="flex items-center gap-2 rounded-full border border-ivory-300 bg-ivory-100 py-1 pl-1 pr-4 text-lg font-semibold text-ivory-900"
                       >
-                        <Avatar id={p.avatar} size="2.75rem" sizes="64px" />
+                        <Avatar id={p.avatar} size="5.5rem" sizes="128px" />
                         {p.nickname}
                       </span>
                     ))}
@@ -509,7 +509,7 @@ const PODIUM_STYLES = {
   1: {
     title: "Estrela de Ouro",
     box: "border-2 border-gold-400 bg-gradient-to-b from-gold-100 to-white pt-6 shadow-[0_0_40px_rgba(216,171,69,0.35)]",
-    avatar: "7rem",
+    avatar: "14rem",
     ring: "border-gold-400",
     star: "h-[4rem] w-[4rem] fill-gold-400 text-gold-600",
     titleClass: "text-gold text-4xl",
@@ -520,7 +520,7 @@ const PODIUM_STYLES = {
   2: {
     title: "Estrela de Prata",
     box: "border border-zinc-300 bg-gradient-to-b from-zinc-100 to-white pt-5",
-    avatar: "5.5rem",
+    avatar: "11rem",
     ring: "border-zinc-300",
     star: "h-[3rem] w-[3rem] fill-zinc-300 text-zinc-500",
     titleClass: "text-2xl text-zinc-500",
@@ -531,7 +531,7 @@ const PODIUM_STYLES = {
   3: {
     title: "Estrela de Bronze",
     box: "border border-orange-300/70 bg-gradient-to-b from-orange-50 to-white pt-4",
-    avatar: "4.5rem",
+    avatar: "9rem",
     ring: "border-orange-400",
     star: "h-[2.75rem] w-[2.75rem] fill-orange-300 text-orange-700",
     titleClass: "text-2xl text-orange-700",
@@ -562,7 +562,7 @@ function PodiumColumn({
         <Avatar
           id={player.avatar}
           size={st.avatar}
-          sizes="256px"
+          sizes="384px"
           alt={player.nickname}
           className={`mb-2 border-4 ${st.ring}`}
         />
@@ -605,7 +605,7 @@ function RankRow({
     >
       <span className="flex items-center gap-3">
         <strong className="w-10 text-ivory-600">{position}º</strong>
-        <Avatar id={player.avatar} size={large ? "3.5rem" : "2.5rem"} sizes="96px" />
+        <Avatar id={player.avatar} size={large ? "7rem" : "5rem"} sizes="160px" />
         {player.nickname}
       </span>
       <span className="font-mono font-bold text-gold-700">{player.score} pts</span>

@@ -6,12 +6,12 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("Iniciando seed do banco de dados...");
 
-  const passwordHash = await bcrypt.hash("123456", 10);
+  const passwordHash = await bcrypt.hash("Abc123", 10);
 
   // 1. Cria ou atualiza o usuário de teste
   const user = await prisma.user.upsert({
     where: { email: "admin@quiz.com" },
-    update: {},
+    update: { passwordHash },
     create: {
       name: "Criador Teste",
       email: "admin@quiz.com",
@@ -19,7 +19,7 @@ async function main() {
     },
   });
 
-  console.log(`Usuário pronto: ${user.email} (senha: 123456)`);
+  console.log(`Usuário pronto: ${user.email} (senha: Abc123)`);
 
   // Limpa quizzes antigos desse usuário para evitar duplicação ao reexecutar o seed
   await prisma.quiz.deleteMany({
