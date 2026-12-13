@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/*
+ * Tema "Natal da Anne": marfim/creme com dourado, no estilo do logo e do GIF de abertura.
+ *  - ivory → neutros quentes: fundos claros (50–200), bordas (200–300) e textos (500–950)
+ *  - gold  → cor de destaque: botões, links, ícones e títulos
+ */
+@theme {
+  --color-ivory-50: #fffdf8;
+  --color-ivory-100: #faf6ec;
+  --color-ivory-200: #f1e8d4;
+  --color-ivory-300: #e4d5b4;
+  --color-ivory-400: #c8b48a;
+  --color-ivory-500: #9f8a63;
+  --color-ivory-600: #7b6847;
+  --color-ivory-700: #5e4f36;
+  --color-ivory-800: #463b28;
+  --color-ivory-900: #30281b;
+  --color-ivory-950: #1d180f;
+
+  --color-gold-50: #fdf9ec;
+  --color-gold-100: #f9efcc;
+  --color-gold-200: #f2dd98;
+  --color-gold-300: #e7c66a;
+  --color-gold-400: #d8ab45;
+  --color-gold-500: #c3922c;
+  --color-gold-600: #a67822;
+  --color-gold-700: #865e1e;
+  --color-gold-800: #6d4c1d;
+  --color-gold-900: #5a3f1b;
+  --color-gold-950: #33220c;
+}
+
+:root {
+  --background: var(--color-ivory-100);
+  --foreground: var(--color-ivory-900);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Fundo marfim com brilhos dourados suaves, como a luz da estrela no GIF */
+body {
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 60% 50% at 85% 0%, rgb(231 198 106 / 0.28), transparent 70%),
+    radial-gradient(ellipse 70% 55% at 0% 100%, rgb(216 171 69 / 0.16), transparent 70%),
+    radial-gradient(ellipse 80% 60% at 50% 45%, rgb(255 255 255 / 0.7), transparent 75%);
+  background-attachment: fixed;
+}
+
+/* Pontinhos dourados espalhados (poeira de estrela) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(216 171 69 / 0.8) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 70% 80%, rgb(195 146 44 / 0.55) 0 1px, transparent 2px),
+    radial-gradient(circle at 85% 15%, rgb(231 198 106 / 0.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 40% 60%, rgb(166 120 34 / 0.4) 0 1px, transparent 2px);
+  /* Tamanhos "quebrados" para os pontos não formarem uma grade regular */
+  background-size: 173px 157px, 241px 263px, 311px 293px, 197px 229px;
+  background-position: 0 0, 37px 71px, 113px 19px, 61px 131px;
+}
+
+/* Texto dourado metálico, como o "Natal da Anne" do logo */
+.text-gold {
+  background: linear-gradient(180deg, #e7c66a 0%, #c3922c 45%, #865e1e 80%, #b8872e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.9));
+}
+
+/* Fundo dourado dos botões principais */
+@utility bg-gold-shine {
+  background-color: var(--color-gold-600);
+  background-image: linear-gradient(180deg, var(--color-gold-400) 0%, var(--color-gold-600) 55%, var(--color-gold-700) 100%);
+  text-shadow: 0 1px 1px rgb(51 34 12 / 0.35);
+}

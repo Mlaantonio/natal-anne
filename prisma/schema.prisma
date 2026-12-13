@@ -1,0 +1,171 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql" // Pode alterar para "mysql" ou "sqlite" se preferir
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  passwordHash   String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relacionamentos
+  sessions       AccessSession[] // Registro de acessos e tokens ativos/expirados
+  quizzes        Quiz[]
+  hostedRooms    GameRoom[]
+  participations RoomPlayer[]
+}
+
+// ==========================================
+// CONTROLE DE SESSÕES, TOKENS E AUDITORIA
+// ==========================================
+
+model AccessSession {
+  id           String    @id @default(cuid()) // Este ID pode ir dentro do payload do JWT (claim "jti")
+  tokenHash    String    @unique // Hash SHA-256 do token emitido (nunca salve o token puro)
+  ipAddress    String?   // IP de origem do login (útil para auditoria de segurança)
+  userAgent    String?   // Navegador / Sistema Operacional (ex: Chrome on iPhone)
+  isRevoked    Boolean   @default(false) // Permite invalidar o token antes da expiração
+  expiresAt    DateTime  // Data e hora exatas de expiração do token
+  lastActiveAt DateTime  @default(now()) // Atualizado quando o usuário acessa rotas protegidas
+  createdAt    DateTime  @default(now()) // Registro exato do momento do login
+
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ==========================================
+// 2. ESTRUTURA DO QUIZ (PÚBLICO / PRIVADO)
+// ==========================================
+
+model Quiz {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  isPublic    Boolean  @default(false) // true = visível na home sem login; false = apenas para o dono
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Dono do quiz
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  // Relacionamentos
+  questions   Question[]
+  rooms       GameRoom[]
+
+  @@index([isPublic])
+  @@index([authorId])
+}
+
+model Question {
+  id        String   @id @default(cuid())
+  text      String
+  order     Int      // Ordem da pergunta no quiz (1, 2, 3...)
+  timeLimit Int      @default(20)   // Tempo limite em segundos
+  points    Int      @default(1000) // Pontuação máxima da pergunta
+  imageUrl  String?  // Opcional: imagem ilustrativa na pergunta
+
+  quizId    String
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  options   Option[]
+  answers   PlayerAnswer[]
+
+  @@index([quizId])
+}
+
+model Option {
+  id         String   @id @default(cuid())
+  text       String
+  isCorrect  Boolean  @default(false)
+  order      Int      // 0, 1, 2, 3 (para mapear cores/formas fixas na tela)
+
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  answers    PlayerAnswer[]
+
+  @@index([questionId])
+}
+
+// ==========================================
+// 3. PARTIDA AO VIVO, QR CODE E PONTUAÇÃO
+// ==========================================
+
+enum RoomStatus {
+  WAITING      // Lobby aberto exibindo QR Code e PIN
+  IN_PROGRESS  // Pergunta ativa na tela
+  LEADERBOARD  // Exibindo pódio parcial entre rodadas
+  FINISHED     // Partida encerrada com pódio final
+}
+
+model GameRoom {
+  id                String     @id @default(cuid())
+  pin               String     @unique // Código curto de 6 dígitos embutido no QR Code
+  status            RoomStatus @default(WAITING)
+  currentQuestion   Int        @default(0) // Índice da pergunta atual (0 = nenhuma iniciada)
+  questionStartedAt DateTime?  // Timestamp exato de início da rodada para cálculo no servidor
+  createdAt         DateTime   @default(now())
+  endedAt           DateTime?
+
+  quizId            String
+  quiz              Quiz       @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  hostId            String?    // Null se um visitante iniciar uma partida rápida de quiz público
+  host              User?      @relation(fields: [hostId], references: [id], onDelete: SetNull)
+
+  players           RoomPlayer[]
+
+  @@index([pin])
+  @@index([status])
+}
+
+model RoomPlayer {
+  id        String   @id @default(cuid())
+  nickname  String   // Nome exibido no pódio
+  avatar    String   @default("a") // Arquivo em public/avatars/<avatar>.png
+  score     Int      @default(0) // Pontuação acumulada na partida
+  joinedAt  DateTime @default(now())
+
+  roomId    String
+  room      GameRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  // Opcional: vincula à conta se o jogador entrou pelo QR Code estando logado
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  answers   PlayerAnswer[]
+
+  @@unique([roomId, nickname]) // Impede nomes duplicados na mesma sala
+  @@index([roomId, score(sort: Desc)]) // Otimiza a consulta do pódio por pontuação
+}
+
+model PlayerAnswer {
+  id           String   @id @default(cuid())
+  responseTime Int      // Tempo gasto em milissegundos (ex: 3420ms)
+  pointsEarned Int      @default(0) // Pontos calculados pela velocidade + acerto
+  isCorrect    Boolean
+  answeredAt   DateTime @default(now())
+
+  playerId     String
+  player       RoomPlayer @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  questionId   String
+  question     Question   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  optionId     String
+  option       Option     @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@unique([playerId, questionId]) // Garante que cada jogador responda apenas 1 vez por rodada
+  @@index([questionId])
+}
