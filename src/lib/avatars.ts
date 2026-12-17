@@ -1,12 +1,14 @@
-/** Avatares disponíveis em public/avatars/<id>.webp (384px, ~21 KB cada) */
+/** Avatares disponíveis em public/avatars/<id>.webp (384px, ~10 KB cada) */
 export const AVATARS = [
-  "a", "b", "c", "d", "e", "f", "g", "h", "i",
-  "j", "l", "m", "n", "o", "p", "q", "r",
+  "01", "02", "03", "04", "05", "06", "07", "08", "09",
+  "10", "11", "12", "13", "14", "15", "16", "17", "18",
+  "19", "20", "21", "22", "23", "24", "25", "26", "27",
+  "28", "29", "30", "31", "32", "33", "34", "35", "36",
 ] as const;
 
 export type AvatarId = (typeof AVATARS)[number];
 
-export const DEFAULT_AVATAR: AvatarId = "a";
+export const DEFAULT_AVATAR: AvatarId = "01";
 
 export function isAvatarId(value: unknown): value is AvatarId {
   return typeof value === "string" && (AVATARS as readonly string[]).includes(value);
