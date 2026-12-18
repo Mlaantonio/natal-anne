@@ -62,6 +62,7 @@ export async function GET(
     let question = null;
     let answer = null;
     let timeUp = false;
+    let correctOption: { text: string; order: number } | null = null;
 
     if (room.status === "IN_PROGRESS" && room.currentQuestion > 0) {
       question = room.quiz.questions[room.currentQuestion - 1] ?? null;
@@ -75,6 +76,14 @@ export async function GET(
         if (room.questionStartedAt) {
           const deadline = room.questionStartedAt.getTime() + question.timeLimit * 1000;
           timeUp = Date.now() > deadline;
+        }
+
+        // Só revela a alternativa correta depois que o jogador respondeu ou o tempo acabou
+        if (answer || timeUp) {
+          correctOption = await prisma.option.findFirst({
+            where: { questionId: question.id, isCorrect: true },
+            select: { text: true, order: true },
+          });
         }
       }
     }
@@ -90,6 +99,7 @@ export async function GET(
       question,
       answer,
       timeUp,
+      correctOption,
       rank: { position: ahead + 1, score: player.score },
     });
   } catch (error) {

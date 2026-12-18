@@ -67,6 +67,7 @@ function JogadorContent() {
   const [answerResult, setAnswerResult] = useState<{
     isCorrect: boolean;
     pointsEarned: number;
+    correctOption?: { text: string; order: number } | null;
   } | null>(null);
   const [myRank, setMyRank] = useState<{ position: number; score: number } | null>(null);
 
@@ -101,10 +102,10 @@ function JogadorContent() {
         if (data.roomStatus === "IN_PROGRESS" && data.question) {
           setCurrentQuestion(data.question);
           if (data.answer) {
-            setAnswerResult(data.answer);
+            setAnswerResult({ ...data.answer, correctOption: data.correctOption });
             setGameState("ANSWERED");
           } else if (data.timeUp) {
-            setAnswerResult({ isCorrect: false, pointsEarned: 0 });
+            setAnswerResult({ isCorrect: false, pointsEarned: 0, correctOption: data.correctOption });
             setGameState("ANSWERED");
           } else {
             setGameState("QUESTION");
@@ -249,6 +250,7 @@ function JogadorContent() {
       setAnswerResult({
         isCorrect: data.isCorrect,
         pointsEarned: data.pointsEarned,
+        correctOption: data.correctOption,
       });
     }
   }
@@ -434,6 +436,21 @@ function JogadorContent() {
                 <XCircle className="mx-auto h-16 w-16 text-rose-600" />
                 <h2 className="text-3xl font-black text-rose-600">Resposta incorreta</h2>
                 <p className="text-ivory-600">0 pontos nesta rodada</p>
+              </div>
+            )}
+
+            {answerResult?.correctOption && (
+              <div className="mt-6">
+                <p className="mb-2 text-xs font-semibold uppercase text-ivory-600">
+                  Resposta correta
+                </p>
+                <div
+                  className={`rounded-2xl p-5 text-lg font-extrabold shadow-lg ${
+                    BUTTON_STYLES[answerResult.correctOption.order % BUTTON_STYLES.length]
+                  }`}
+                >
+                  {answerResult.correctOption.text}
+                </div>
               </div>
             )}
           </div>

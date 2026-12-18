@@ -83,10 +83,14 @@ export async function POST(
       answersCount,
     });
 
+    // Alternativa correta, exibida ao jogador para conferência
+    const correct = question.options.find((o) => o.isCorrect);
+
     return NextResponse.json({
       isCorrect: selectedOption.isCorrect,
       pointsEarned,
       responseTimeMs,
+      correctOption: correct ? { text: correct.text, order: correct.order } : null,
     });
   } catch (error) {
     console.error("Erro ao registrar resposta:", error);
