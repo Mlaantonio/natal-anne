@@ -341,10 +341,10 @@ function JogadorContent() {
               type="text"
               required
               maxLength={20}
-              placeholder="Ex: Jalim"
+              placeholder="Ex: Mario"
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-ivory-300 bg-ivory-50 p-3 text-center text-lg font-bold text-ivory-900"
+              className="mt-1 w-full rounded-xl border border-ivory-300 bg-ivory-50 p-3 text-center text-lg font-bold text-ivory-900 placeholder:text-ivory-900/25"
             />
           </div>
 

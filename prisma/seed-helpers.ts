@@ -1,7 +1,8 @@
 /**
  * Funções compartilhadas pelos seeds de quiz.
  *
- * Cada pergunta é [pergunta, alternativa correta, ...alternativas erradas].
+ * Cada pergunta é [pergunta, alternativa correta, ...alternativas erradas],
+ * opcionalmente seguida da pontuação da pergunta (sobrepõe `points`).
  * Ao gravar no banco, as alternativas são embaralhadas, então a correta
  * cai em uma posição (cor) aleatória a cada pergunta.
  */
@@ -14,7 +15,9 @@ try {
   // sem .env: segue com as variáveis do ambiente
 }
 
-export type QuizQuestion = [string, string, string, string, string];
+export type QuizQuestion =
+  | [string, string, string, string, string]
+  | [string, string, string, string, string, number];
 
 export type QuizSeed = {
   title: string;
@@ -76,15 +79,15 @@ export function runQuizSeed(seed: QuizSeed) {
         isPublic,
         authorId: author.id,
         questions: {
-          create: questions.map(([text, correct, ...wrong], index) => ({
+          create: questions.map(([text, correct, w1, w2, w3, questionPoints], index) => ({
             text,
             order: index + 1,
             timeLimit,
-            points,
+            points: questionPoints ?? points,
             options: {
               create: shuffle([
                 { text: correct, isCorrect: true },
-                ...wrong.map((w) => ({ text: w, isCorrect: false })),
+                ...[w1, w2, w3].map((w) => ({ text: w, isCorrect: false })),
               ]).map((option, order) => ({ ...option, order })),
             },
           })),
