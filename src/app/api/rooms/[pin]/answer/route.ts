@@ -45,11 +45,12 @@ export async function POST(
       return NextResponse.json({ error: "Tempo esgotado!" }, { status: 400 });
     }
 
-    // Fórmula de pontuação por velocidade (100% no instante 0s até 50% no limite do tempo)
+    // Fórmula de pontuação por velocidade (100% no instante 0s até 75% no limite do tempo)
+    const MIN_SPEED_FACTOR = 0.75;
     let pointsEarned = 0;
     if (selectedOption.isCorrect) {
       const clampedTime = Math.min(responseTimeMs, timeLimitMs);
-      const speedFactor = 1 - clampedTime / (timeLimitMs * 2);
+      const speedFactor = 1 - (1 - MIN_SPEED_FACTOR) * (clampedTime / timeLimitMs);
       pointsEarned = Math.round(question.points * speedFactor);
     }
 
